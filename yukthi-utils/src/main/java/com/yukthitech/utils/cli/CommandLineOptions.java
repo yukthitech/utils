@@ -43,12 +43,10 @@ import com.yukthitech.utils.exceptions.InvalidStateException;
 public class CommandLineOptions
 {
 	/**
-	 * Command line parser to parse input arguments.
-	 */
-	private static CommandLineParser commandLineParser = new DefaultParser();
-	
-	/**
 	 * Formatter to fetch help information.
+	 * <p>
+	 * Note: {@link DefaultParser} is intentionally <b>not</b> shared statically — it mutates
+	 * option state during {@code parse()} and is not thread-safe for concurrent use.
 	 */
 	private static HelpFormatter helpFormatter = new HelpFormatter();
 	
@@ -185,6 +183,8 @@ public class CommandLineOptions
 		
 		try
 		{
+			// New parser per call: DefaultParser is stateful and not safe for concurrent parses.
+			CommandLineParser commandLineParser = new DefaultParser();
 			CommandLine commandLine = commandLineParser.parse(options, args);
 			
 			for(String name : nameToDetails.keySet())
